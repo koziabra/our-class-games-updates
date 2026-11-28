@@ -73,6 +73,19 @@ h1 span{color:var(--acc)}
 .modal{position:fixed;inset:0;background:rgba(5,6,12,.75);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
 .modal.on{display:flex}
 .modal .btns{display:flex;gap:10px}.modal .btns button{flex:1}.modal .btns .no{background:#2c3254;color:#fff}
+.acct{margin-left:auto;align-self:center;border:1px solid #3d446e;background:rgba(23,26,43,.7);color:var(--txt);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.acct.on{border-color:#2f8f5f;background:rgba(20,60,40,.7);color:#9ff0c0}
+.tools{position:absolute;right:8px;top:8px;z-index:3;display:flex;gap:6px}
+.tools button{width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:14px;padding:0}
+.add{border:2px dashed #3d446e;background:rgba(23,26,43,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:170px;gap:8px;color:var(--dim)}
+.add .plus{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),#7a5cff);color:#fff;font-size:32px;display:grid;place-items:center;font-weight:300}
+.add.locked .plus{background:#2c3254;font-size:24px}.add b{color:var(--txt);font-size:15px}
+.emo{position:relative;z-index:1;display:grid;place-items:center;height:100%;font-size:44px}
+.share{display:none;width:100%;margin:0 0 16px;padding:12px;border-radius:14px;border:1px solid #5b4bb0;background:linear-gradient(90deg,rgba(123,47,247,.35),rgba(74,214,255,.22));color:#fff;font-weight:800;font-size:15px}
+.box label{display:block;text-align:left;font-size:12.5px;color:var(--dim);margin:0 0 5px}
+.box .small{font-size:12px;color:var(--dim);margin:0 0 14px;line-height:1.45}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%) translateY(30px);opacity:0;background:#262b47;border:1px solid #444c7a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:70;max-width:88vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
 .out{margin-top:14px;background:none;border:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:6px}
 </style>
 </head>
@@ -80,26 +93,39 @@ h1 span{color:var(--acc)}
 <div id="lock" class="lock" style="display:none"><div class="box">
  <img src="icon-192.png" alt="">
  <h3>Our Class Games</h3>
- <p>Игры нашего класса. Введи пароль, который тебе дали.</p>
- <input id="pw" type="password" autocomplete="current-password" placeholder="Пароль" maxlength="80">
+ <p>Игры нашего класса. Открой ссылку, которую тебе прислали, и игры появятся сами.</p>
  <div class="err" id="pwErr"></div>
- <button id="pwOk">Войти</button>
+ <input id="link" placeholder="или вставь ссылку сюда" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <button id="retry">Открыть</button>
 </div></div>
 
 <div id="main" style="display:none"><div class="wrap">
  <header>
   <img class="logo" src="icon-192.png" alt="">
   <div><h1>OUR CLASS <span>GAMES</span></h1><div class="sub">Все игры нашего класса в одном месте</div></div>
+  <button class="acct" id="acct"></button>
  </header>
+ <button class="share" id="share">🔗 Отправить ссылку друзьям</button>
  <div class="bar"><h2>Мои игры</h2></div>
  <div class="grid" id="grid"></div>
  <div class="help" id="inst" style="display:none"><b>Поставь на экран «Домой».</b> Нажми внизу Safari кнопку «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить». Появится иконка, и игры будут открываться на весь экран.</div>
- <div style="text-align:center"><button class="out" id="out">Выйти</button></div>
 </div></div>
 
 <div class="sheet" id="sheet"><div class="panel"><div class="grip"></div><h3 id="shT"></h3><div class="sh">Выбери версию</div><div id="shL"></div></div></div>
 <div class="loading" id="loading"><div class="spin"></div><div id="ldTxt">Запускаем игру…</div><div class="pbar"><i id="ldBar"></i></div></div>
 <div id="game"><button id="home" aria-label="Выйти из игры">✕</button></div>
+<div class="modal" id="auth"><div class="box">
+ <h3 id="aT"></h3><p id="aP"></p>
+ <div id="aNameW"><label>Имя</label><input id="aName" maxlength="30" autocomplete="off"></div>
+ <label>Пароль</label><input id="aPw" type="password" maxlength="64">
+ <div id="aPw2W"><label>Пароль ещё раз</label><input id="aPw2" type="password" maxlength="64"></div>
+ <div class="err" id="aErr"></div>
+ <div class="small" id="aSmall"></div>
+ <div class="btns"><button class="no" id="aNo">Отмена</button><button id="aOk"></button></div>
+</div></div>
+<div class="modal" id="ren"><div class="box"><h3 id="rT">Название игры</h3><input id="rI" maxlength="60"><div class="btns"><button class="no" id="rNo">Отмена</button><button id="rOk">Сохранить</button></div></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="pick" accept=".html,.htm,text/html" style="display:none">
 <div class="modal" id="ask"><div class="box"><h3>Выйти из игры?</h3><p>Несохранённый прогресс ночи пропадёт.</p><div class="btns"><button class="no" id="askNo">Играть дальше</button><button id="askYes">Выйти</button></div></div></div>
 
 <script>
@@ -123,38 +149,84 @@ async function decrypt(bytes){
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},KEY,bytes.subarray(12));
   return new Uint8Array(pt);
 }
-async function deriveRaw(pw){
-  const base=await crypto.subtle.importKey('raw',enc.encode(pw.trim().toLowerCase()),'PBKDF2',false,['deriveBits']);
-  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(SALT.salt),iterations:SALT.iter,hash:'SHA-256'},base,256));
-}
 async function useRaw(raw){KEY=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])}
 async function loadCatalog(){
   const bytes=await fetchBytes('catalog.bin');
   CAT=JSON.parse(dec.decode(await decrypt(bytes)));
 }
+const b64u=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>unb64(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));
+let KEYSTR='';
+// the link the owner sends carries the key after "#k=", so friends never type anything;
+// the part after "#" is never sent to the server, and without it the games can't be read
 async function start(){
-  try{SALT=await (await fetch('salt.json',{cache:'no-cache'})).json()}catch(e){showLock('Нет интернета. Подключись и открой ещё раз.');return}
-  const saved=LS.get('ocg_web_key');
-  if(saved&&LS.get('ocg_web_salt')===SALT.salt){
-    try{await useRaw(unb64(saved));await loadCatalog();showMain();return}catch(e){}
+  const m=/[#&]k=([A-Za-z0-9_-]{20,})/.exec(location.hash);
+  const cands=[];if(m)cands.push(m[1]);const saved=LS.get('ocg_web_key');if(saved&&saved!==(m&&m[1]))cands.push(saved);
+  let net=false;
+  for(const k of cands){
+    try{await useRaw(unb64u(k));await loadCatalog();KEYSTR=k;LS.set('ocg_web_key',k);showMain();return}
+    catch(e){if(!(e&&e.name==='OperationError'))net=true}
   }
-  showLock('');
+  showLock(net?'Нет интернета. Подключись и нажми «Обновить».':cands.length?'Эта ссылка больше не работает. Попроси новую.':'');
 }
 function showLock(msg){$('main').style.display='none';$('lock').style.display='flex';$('pwErr').textContent=msg||''}
-$('pwOk').onclick=async()=>{
-  const pw=$('pw').value;if(!pw.trim()){$('pwErr').textContent='Введи пароль';return}
-  $('pwOk').disabled=true;$('pwErr').textContent='Проверяем…';
-  try{
-    const raw=await deriveRaw(pw);await useRaw(raw);await loadCatalog();
-    LS.set('ocg_web_key',b64(raw));LS.set('ocg_web_salt',SALT.salt);$('pw').value='';showMain();
-  }catch(e){$('pwErr').textContent=(e&&e.name==='OperationError')?'Неверный пароль':'Не получилось: нет интернета?'}
-  $('pwOk').disabled=false;
-};
-$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('pwOk').click()});
-$('out').onclick=()=>{LS.del('ocg_web_key');LS.del('ocg_web_salt');KEY=null;CAT=null;showLock('')};
+$('retry').onclick=()=>{const m=/k=([A-Za-z0-9_-]{20,})/.exec($('link').value||'');
+  if(m){history.replaceState(null,'',location.pathname+'#k='+m[1]);$('link').value='';start()}else if($('link').value.trim())$('pwErr').textContent='Это не та ссылка';else location.reload()};
+function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),ms||2600)}
+function shareLink(){return location.origin+location.pathname+'#k='+KEYSTR}
+
+/* ---------- owner account: the password is only for the owner, to add and delete games ---------- */
+const hex=u=>Array.from(u,x=>x.toString(16).padStart(2,'0')).join('');
+async function pwHash(pw,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return hex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},base,256)))}
+let OWNER=null;try{OWNER=JSON.parse(LS.get('ocg_owner')||'null')}catch(e){}
+const isAdmin=()=>!!OWNER&&LS.get('ocg_on')==='1';
+const setOn=v=>v?LS.set('ocg_on','1'):LS.del('ocg_on');
+let fails=0,lockUntil=0;
+function updAcct(){const b=$('acct');if(!OWNER){b.textContent='👤 Регистрация';b.className='acct'}else if(isAdmin()){b.textContent='🔓 '+OWNER.name+' · Выйти';b.className='acct on'}else{b.textContent='🔒 Войти';b.className='acct'}
+  $('share').style.display=isAdmin()&&KEYSTR?'block':'none'}
+function authDialog(reason){return new Promise(res=>{const reg=!OWNER;
+  $('aT').textContent=reg?'Регистрация владельца':'Вход для владельца';
+  $('aP').textContent=reason||(reg?'Придумай имя и пароль. Добавлять, переименовывать и удалять игры на этом телефоне сможешь только ты.':'Введи пароль, чтобы добавлять и удалять игры.');
+  $('aNameW').style.display=reg?'block':'none';$('aPw2W').style.display=reg?'block':'none';
+  $('aName').value='';$('aPw').value='';$('aPw2').value='';$('aErr').textContent='';
+  $('aSmall').textContent=reg?'Запомни пароль: восстановить его нельзя.':'Владелец: '+OWNER.name;
+  $('aOk').textContent=reg?'Зарегистрироваться':'Войти';$('auth').classList.add('on');
+  const close=v=>{$('auth').classList.remove('on');$('aOk').onclick=$('aNo').onclick=null;updAcct();res(v)};
+  $('aNo').onclick=()=>close(false);
+  $('aOk').onclick=async()=>{const err=t=>{$('aErr').textContent=t};const pw=$('aPw').value;
+    if(reg){const nm=$('aName').value.trim();if(nm.length<2)return err('Имя — хотя бы 2 буквы');if(pw.length<4)return err('Пароль — хотя бы 4 символа');if(pw!==$('aPw2').value)return err('Пароли не совпадают');
+      const salt=b64u(crypto.getRandomValues(new Uint8Array(12)));OWNER={name:nm,salt,hash:await pwHash(pw,salt)};LS.set('ocg_owner',JSON.stringify(OWNER));setOn(true);toast('Готово! Теперь ты владелец, '+nm);close(true)}
+    else{const now=Date.now();if(now<lockUntil)return err('Слишком много попыток. Подожди '+Math.ceil((lockUntil-now)/1000)+' с');
+      if(await pwHash(pw,OWNER.salt)===OWNER.hash){fails=0;setOn(true);toast('Привет, '+OWNER.name+'!');close(true)}
+      else{fails++;if(fails>=5){lockUntil=now+30000;fails=0}err('Неверный пароль');$('aPw').value=''}}};
+  for(const id of['aName','aPw','aPw2'])$(id).onkeydown=e=>{if(e.key==='Enter')$('aOk').onclick()}})}
+$('acct').onclick=async()=>{if(isAdmin()){setOn(false);updAcct();render();toast('Ты вышел. Чтобы добавлять игры, войди снова')}else if(await authDialog())render()};
+$('share').onclick=async()=>{const url=shareLink();
+  try{if(navigator.share){await navigator.share({title:'Our Class Games',text:'Игры нашего класса',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована — вставь её в Telegram')}catch(e){prompt('Скопируй ссылку:',url)}};
+
+/* ---------- games the owner adds himself, kept on this phone ---------- */
+const DB=new Promise((res,rej)=>{const r=indexedDB.open('ocg',1);r.onupgradeneeded=()=>r.result.createObjectStore('games',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function tx(mode,fn){const db=await DB;return new Promise((res,rej)=>{const t=db.transaction('games',mode),st=t.objectStore('games');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const myGames=()=>tx('readonly',st=>st.getAll()).then(a=>(a||[]).sort((x,y)=>y.added-x.added)).catch(()=>[]);
+const EMO=['🚀','🛩️','🐜','🏰','👾','🧟','🏎️','⚔️','🪂','🦖','🛸','🎯','🧩','🐉','⚽','🌋'];
+const GRADS=[['#ff7a3f','#ffcf3f'],['#7a5cff','#4ad6ff'],['#ff4f8b','#ffa24a'],['#26c281','#4ad6ff'],['#5b6cff','#b44aff'],['#ff5a6a','#7a5cff'],['#0fb9b1','#26de81']];
+$('pick').onchange=async()=>{const f=$('pick').files[0];$('pick').value='';if(!f)return;if(!isAdmin())return;
+  const html=await f.text();const m=/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  const title=(m&&m[1].replace(/\s+/g,' ').trim())||f.name.replace(/\.(html?)$/i,'')||'Новая игра';
+  const id='g'+Date.now().toString(36),h=Math.abs([...id].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,0));
+  await tx('readwrite',st=>st.put({id,title,html,added:Date.now(),emo:EMO[h%EMO.length],g:h%GRADS.length}));
+  toast('Добавлено: '+title);render()};
+async function addGame(){if(!isAdmin()&&!await authDialog('Добавлять игры может только владелец.'))return;render();$('pick').click()}
+function confirmDel(t){return confirm('Удалить «'+t+'»? Игра пропадёт с этого телефона.')}
+function renameDialog(t){return new Promise(res=>{$('rI').value=t;$('ren').classList.add('on');const done=v=>{$('ren').classList.remove('on');res(v)};$('rOk').onclick=()=>done($('rI').value.trim());$('rNo').onclick=()=>done(null)})}
 
 function showMain(){
-  $('lock').style.display='none';$('main').style.display='block';
+  $('lock').style.display='none';$('main').style.display='block';updAcct();render();
+}
+let rid=0;
+async function render(){const my=++rid;const mine=await myGames();if(my!==rid)return;
   const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   $('inst').style.display=standalone?'none':'block';
   const g=$('grid');g.innerHTML='';
@@ -168,6 +240,22 @@ function showMain(){
     c.onclick=()=>game.versions&&game.versions.length>1?openVersions(game):play(game.versions[0]);
     g.appendChild(c);
   }
+  for(const m of mine){
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML='<div class="cover"><div class="emo"></div><span class="play">▶</span></div><div class="info"><div class="title"></div><div class="meta"></div></div>';
+    c.querySelector('.cover').style.background='linear-gradient(135deg,'+GRADS[m.g][0]+','+GRADS[m.g][1]+')';
+    c.querySelector('.emo').textContent=m.emo;c.querySelector('.title').textContent=m.title;
+    c.querySelector('.meta').textContent='добавлена '+new Date(m.added).toLocaleDateString('ru-RU');
+    if(isAdmin()){const t=document.createElement('div');t.className='tools';t.innerHTML='<button data-a="ren">✎</button><button data-a="del">✕</button>';c.appendChild(t);
+      t.onclick=async e=>{e.stopPropagation();const a=e.target.dataset.a;
+        if(a==='ren'){const v=await renameDialog(m.title);if(v){m.title=v;await tx('readwrite',st=>st.put(m));render()}}
+        else if(a==='del'&&confirmDel(m.title)){await tx('readwrite',st=>st.delete(m.id));render();toast('Игра удалена')}}}
+    c.onclick=()=>play({title:m.title,html:m.html,babylon:m.html.includes('../babylon.js')});
+    g.appendChild(c);
+  }
+  const adm=isAdmin(),a=document.createElement('div');a.className='card add'+(adm?'':' locked');
+  a.innerHTML=adm?'<div class="plus">+</div><b>Добавить игру</b><span style="font-size:12px">HTML-файл с телефона</span>':'<div class="plus">🔒</div><b>Добавить игру</b><span style="font-size:12px">только для владельца</span>';
+  a.onclick=addGame;g.appendChild(a);
   try{
     const paths=[new URL(CAT.babylon,location).pathname];
     for(const game of CAT.games)for(const v of game.versions)paths.push(new URL(v.file,location).pathname);
@@ -201,8 +289,8 @@ async function play(v){
   try{
     let html;
     const need=v.babylon;
-    const gb=await fetchBytes(v.file,p=>$('ldBar').style.width=(need?p*40:p*100)+'%');
-    html=dec.decode(await decrypt(gb));
+    if(v.html)html=v.html;
+    else{const gb=await fetchBytes(v.file,p=>$('ldBar').style.width=(need?p*40:p*100)+'%');html=dec.decode(await decrypt(gb))}
     if(need){const u=await babylonURL(p=>$('ldBar').style.width=(40+p*60)+'%');html=html.split('src="../babylon.js"').join('src="'+u+'"')}
     gameURL=URL.createObjectURL(new Blob([html],{type:'text/html'}));
     const f=document.createElement('iframe');f.allow='autoplay; fullscreen';f.src=gameURL;
