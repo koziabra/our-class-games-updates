@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Our Class Games">
+<meta name="theme-color" content="#0d0f1a">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Our Class Games</title>
+<style>
+:root{--bg:#0d0f1a;--card:#171a2b;--line:#2a2f4a;--txt:#eef0ff;--dim:#9aa0c3;--acc:#ffcf3f;--acc2:#4ad6ff;--red:#ff5a6a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+body{background:radial-gradient(1200px 600px at 15% -10%,#2a1f5a 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#12445a 0,transparent 55%),var(--bg);background-attachment:fixed;-webkit-user-select:none;user-select:none}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) calc(env(safe-area-inset-right) + 18px) 40px calc(env(safe-area-inset-left) + 18px)}
+header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:58px;height:58px;border-radius:14px;box-shadow:0 6px 22px rgba(123,47,247,.45);flex:none}
+h1{margin:0;font-size:clamp(24px,6vw,34px);letter-spacing:.06em;font-weight:900;line-height:1}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:14px;margin-top:5px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.bar h2{margin:0;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(40vw,230px),1fr));gap:14px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .12s}
+.card:active{transform:scale(.97)}
+.cover{aspect-ratio:16/9;background-size:cover;background-position:center;position:relative}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,12,22,.85))}
+.play{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#1a1300;display:grid;place-items:center;font-size:16px;z-index:2}
+.info{padding:10px 12px 12px}
+.title{font-weight:800;font-size:15px;line-height:1.25}
+.meta{color:var(--dim);font-size:12px;margin-top:4px}
+.tag{position:absolute;left:10px;top:10px;z-index:2;font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;background:rgba(0,0,0,.55);color:var(--acc2);border:1px solid rgba(74,214,255,.4)}
+.vers{position:absolute;left:10px;bottom:12px;z-index:2;font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;background:rgba(255,207,63,.92);color:#1a1300}
+.help{margin-top:22px;background:rgba(23,26,43,.7);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--dim);font-size:13.5px;line-height:1.55}
+.help b{color:var(--txt)}
+.lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{background:#1a1e33;border:1px solid #3a4170;border-radius:18px;padding:22px;width:min(92vw,380px);text-align:center}
+.box img{width:84px;height:84px;border-radius:20px;margin-bottom:10px}
+.box h3{margin:0 0 6px;font-size:20px}
+.box p{margin:0 0 16px;color:var(--dim);font-size:14px;line-height:1.45}
+.box input{width:100%;padding:13px 12px;border-radius:12px;border:1px solid #444c7a;background:#0f1222;color:#fff;font-size:17px;margin-bottom:10px;text-align:center;-webkit-user-select:text;user-select:text}
+.box button{width:100%;padding:13px;border-radius:12px;border:none;font-weight:800;font-size:16px;background:var(--acc);color:#1a1300}
+.err{color:var(--red);font-size:13.5px;min-height:20px;margin-bottom:8px}
+.sheet{position:fixed;inset:0;z-index:35;display:none;background:rgba(5,6,12,.7)}.sheet.on{display:block}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#141729;border-top:1px solid #3a4170;border-radius:20px 20px 0 0;padding:10px 14px calc(env(safe-area-inset-bottom) + 16px);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}
+.sheet .grip{width:42px;height:5px;border-radius:3px;background:#3d446e;margin:2px auto 10px}
+.sheet h3{margin:0 4px 4px;font-size:18px}.sheet .sh{color:var(--dim);font-size:13px;margin:0 4px 12px}
+.vrow{display:flex;gap:12px;align-items:center;padding:9px;border-radius:14px;border:1px solid transparent;cursor:pointer}
+.vrow:active{background:#1d2140}.vrow.latest{border-color:#5b4bb0;background:rgba(123,47,247,.14)}
+.vrow .th{width:96px;aspect-ratio:16/9;border-radius:9px;background-size:cover;background-position:center;flex:none;position:relative}
+.vrow .th span{position:absolute;left:5px;top:5px;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.6);color:var(--acc2)}
+.vrow .tx{flex:1;min-width:0}.vrow .t1{font-weight:800;font-size:15px}.vrow .t2{color:var(--dim);font-size:12.5px;margin-top:2px;line-height:1.35}
+.vrow .badge{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:2px;background:var(--acc);color:#1a1300}
+.vrow .badge.old{background:#2c3254;color:var(--dim)}
+.vrow .go{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#1a1300;display:grid;place-items:center;flex:none;font-size:14px}
+.vrow .ok{font-size:11px;color:#9ff0c0;margin-top:3px}
+.loading{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:40;color:var(--dim);text-align:center;padding:20px}
+.loading.on{display:flex}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #2a2f4a;border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pbar{width:200px;height:6px;border-radius:3px;background:#2a2f4a;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--acc2);transition:width .2s}
+#game{position:fixed;inset:0;z-index:50;display:none;background:#000}
+#game.on{display:block}
+#game iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#home{position:absolute;z-index:2;left:calc(env(safe-area-inset-left) + 6px);top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:15px;opacity:.55;padding:0}
+.modal{position:fixed;inset:0;background:rgba(5,6,12,.75);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.on{display:flex}
+.modal .btns{display:flex;gap:10px}.modal .btns button{flex:1}.modal .btns .no{background:#2c3254;color:#fff}
+.out{margin-top:14px;background:none;border:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:6px}
+</style>
+</head>
+<body>
+<div id="lock" class="lock" style="display:none"><div class="box">
+ <img src="icon-192.png" alt="">
+ <h3>Our Class Games</h3>
+ <p>Игры нашего класса. Введи пароль, который тебе дали.</p>
+ <input id="pw" type="password" autocomplete="current-password" placeholder="Пароль" maxlength="80">
+ <div class="err" id="pwErr"></div>
+ <button id="pwOk">Войти</button>
+</div></div>
+
+<div id="main" style="display:none"><div class="wrap">
+ <header>
+  <img class="logo" src="icon-192.png" alt="">
+  <div><h1>OUR CLASS <span>GAMES</span></h1><div class="sub">Все игры нашего класса в одном месте</div></div>
+ </header>
+ <div class="bar"><h2>Мои игры</h2></div>
+ <div class="grid" id="grid"></div>
+ <div class="help" id="inst" style="display:none"><b>Поставь на экран «Домой».</b> Нажми внизу Safari кнопку «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить». Появится иконка, и игры будут открываться на весь экран.</div>
+ <div style="text-align:center"><button class="out" id="out">Выйти</button></div>
+</div></div>
+
+<div class="sheet" id="sheet"><div class="panel"><div class="grip"></div><h3 id="shT"></h3><div class="sh">Выбери версию</div><div id="shL"></div></div></div>
+<div class="loading" id="loading"><div class="spin"></div><div id="ldTxt">Запускаем игру…</div><div class="pbar"><i id="ldBar"></i></div></div>
+<div id="game"><button id="home" aria-label="Выйти из игры">✕</button></div>
+<div class="modal" id="ask"><div class="box"><h3>Выйти из игры?</h3><p>Несохранённый прогресс ночи пропадёт.</p><div class="btns"><button class="no" id="askNo">Играть дальше</button><button id="askYes">Выйти</button></div></div></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let KEY=null,CAT=null,SALT=null,BAB=null;
+
+async function fetchBytes(url,onp){
+  const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const total=+r.headers.get('content-length')||0;
+  if(!onp||!r.body||!total)return new Uint8Array(await r.arrayBuffer());
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(Math.min(1,got/total))}
+  const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
+}
+async function decrypt(bytes){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},KEY,bytes.subarray(12));
+  return new Uint8Array(pt);
+}
+async function deriveRaw(pw){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw.trim().toLowerCase()),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(SALT.salt),iterations:SALT.iter,hash:'SHA-256'},base,256));
+}
+async function useRaw(raw){KEY=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])}
+async function loadCatalog(){
+  const bytes=await fetchBytes('catalog.bin');
+  CAT=JSON.parse(dec.decode(await decrypt(bytes)));
+}
+async function start(){
+  try{SALT=await (await fetch('salt.json',{cache:'no-cache'})).json()}catch(e){showLock('Нет интернета. Подключись и открой ещё раз.');return}
+  const saved=LS.get('ocg_web_key');
+  if(saved&&LS.get('ocg_web_salt')===SALT.salt){
+    try{await useRaw(unb64(saved));await loadCatalog();showMain();return}catch(e){}
+  }
+  showLock('');
+}
+function showLock(msg){$('main').style.display='none';$('lock').style.display='flex';$('pwErr').textContent=msg||''}
+$('pwOk').onclick=async()=>{
+  const pw=$('pw').value;if(!pw.trim()){$('pwErr').textContent='Введи пароль';return}
+  $('pwOk').disabled=true;$('pwErr').textContent='Проверяем…';
+  try{
+    const raw=await deriveRaw(pw);await useRaw(raw);await loadCatalog();
+    LS.set('ocg_web_key',b64(raw));LS.set('ocg_web_salt',SALT.salt);$('pw').value='';showMain();
+  }catch(e){$('pwErr').textContent=(e&&e.name==='OperationError')?'Неверный пароль':'Не получилось: нет интернета?'}
+  $('pwOk').disabled=false;
+};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('pwOk').click()});
+$('out').onclick=()=>{LS.del('ocg_web_key');LS.del('ocg_web_salt');KEY=null;CAT=null;showLock('')};
+
+function showMain(){
+  $('lock').style.display='none';$('main').style.display='block';
+  const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  $('inst').style.display=standalone?'none':'block';
+  const g=$('grid');g.innerHTML='';
+  for(const game of CAT.games){
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML='<div class="cover"><span class="tag"></span><span class="vers"></span><span class="play">▶</span></div><div class="info"><div class="title"></div><div class="meta"></div></div>';
+    c.querySelector('.cover').style.backgroundImage='url('+game.cover+')';
+    c.querySelector('.tag').textContent=game.tag||'';
+    const vs=c.querySelector('.vers');if(game.versions&&game.versions.length>1)vs.textContent=game.versions.length+' версий';else vs.remove();
+    c.querySelector('.title').textContent=game.title;c.querySelector('.meta').textContent=game.meta||'';
+    c.onclick=()=>game.versions&&game.versions.length>1?openVersions(game):play(game.versions[0]);
+    g.appendChild(c);
+  }
+  try{
+    const paths=[new URL(CAT.babylon,location).pathname];
+    for(const game of CAT.games)for(const v of game.versions)paths.push(new URL(v.file,location).pathname);
+    navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'keep',paths});
+  }catch(e){}
+}
+function openVersions(game){
+  $('shT').textContent=game.title;const L=$('shL');L.innerHTML='';
+  game.versions.forEach((v,i)=>{
+    const r=document.createElement('div');r.className='vrow'+(i===0?' latest':'');
+    r.innerHTML='<div class="th"><span></span></div><div class="tx"><div class="t1"></div><div class="t2"></div><div class="ok"></div></div><div class="go">▶</div>';
+    r.querySelector('.th').style.backgroundImage='url('+v.cover+')';r.querySelector('.th span').textContent=v.tag||'';
+    const t1=r.querySelector('.t1');t1.textContent=v.title;
+    const badge=v.when||v.note;if(badge){const b=document.createElement('span');b.className='badge'+(v.when?'':' old');b.textContent=badge;t1.appendChild(b)}
+    r.querySelector('.t2').textContent=v.meta||'';
+    r.onclick=()=>{$('sheet').classList.remove('on');play(v)};
+    L.appendChild(r);
+  });
+  $('sheet').classList.add('on');
+}
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').classList.remove('on')};
+
+let gameURL=null;
+async function babylonURL(onp){
+  if(BAB)return BAB;
+  const b=await fetchBytes(CAT.babylon,onp);
+  BAB=URL.createObjectURL(new Blob([b],{type:'text/javascript'}));return BAB;
+}
+async function play(v){
+  $('ldTxt').textContent='Загружаем «'+v.title+'»…';$('ldBar').style.width='0';$('loading').classList.add('on');
+  try{
+    let html;
+    const need=v.babylon;
+    const gb=await fetchBytes(v.file,p=>$('ldBar').style.width=(need?p*40:p*100)+'%');
+    html=dec.decode(await decrypt(gb));
+    if(need){const u=await babylonURL(p=>$('ldBar').style.width=(40+p*60)+'%');html=html.split('src="../babylon.js"').join('src="'+u+'"')}
+    gameURL=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+    const f=document.createElement('iframe');f.allow='autoplay; fullscreen';f.src=gameURL;
+    $('game').appendChild(f);$('game').classList.add('on');
+    f.onload=()=>{$('loading').classList.remove('on');try{f.contentWindow.focus()}catch(e){}};
+    setTimeout(()=>$('loading').classList.remove('on'),15000);
+  }catch(e){
+    $('ldTxt').textContent=navigator.onLine?'Не получилось открыть игру. Попробуй ещё раз.':'Нет интернета. Эта версия ещё не скачана.';
+    setTimeout(()=>$('loading').classList.remove('on'),2500);
+  }
+}
+$('home').onclick=()=>$('ask').classList.add('on');
+$('askNo').onclick=()=>$('ask').classList.remove('on');
+$('askYes').onclick=()=>{
+  $('ask').classList.remove('on');
+  const f=$('game').querySelector('iframe');if(f)f.remove();
+  $('game').classList.remove('on');if(gameURL){URL.revokeObjectURL(gameURL);gameURL=null}
+};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+start();
+</script>
+</body>
+</html>
