@@ -25,6 +25,7 @@ h1{margin:0;font-size:clamp(24px,6vw,34px);letter-spacing:.06em;font-weight:900;
 h1 span{color:var(--acc)}
 .sub{color:var(--dim);font-size:14px;margin-top:5px}
 .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.count{color:var(--dim);font-size:13px}
 .bar h2{margin:0;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(40vw,230px),1fr));gap:14px}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .12s}
@@ -105,8 +106,9 @@ h1 span{color:var(--acc)}
   <div><h1>OUR CLASS <span>GAMES</span></h1><div class="sub">Все игры нашего класса в одном месте</div></div>
   <button class="acct" id="acct"></button>
  </header>
- <button class="share" id="share">🔗 Отправить ссылку друзьям</button>
- <div class="bar"><h2>Мои игры</h2></div>
+
+ <div class="bar"><h2>Мои игры</h2><span class="count" id="count"></span></div>
+ <button class="share" id="share">📤 Поделиться приложением — всегда самая новая версия</button>
  <div class="grid" id="grid"></div>
  <div class="help" id="inst" style="display:none"><b>Поставь на экран «Домой».</b> Нажми внизу Safari кнопку «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить». Появится иконка, и игры будут открываться на весь экран.</div>
 </div></div>
@@ -184,7 +186,7 @@ const isAdmin=()=>!!OWNER&&LS.get('ocg_on')==='1';
 const setOn=v=>v?LS.set('ocg_on','1'):LS.del('ocg_on');
 let fails=0,lockUntil=0;
 function updAcct(){const b=$('acct');if(!OWNER){b.textContent='👤 Регистрация';b.className='acct'}else if(isAdmin()){b.textContent='🔓 '+OWNER.name+' · Выйти';b.className='acct on'}else{b.textContent='🔒 Войти';b.className='acct'}
-  $('share').style.display=isAdmin()&&KEYSTR?'block':'none'}
+  $('share').style.display=KEYSTR?'block':'none'}
 function authDialog(reason){return new Promise(res=>{const reg=!OWNER;
   $('aT').textContent=reg?'Регистрация владельца':'Вход для владельца';
   $('aP').textContent=reason||(reg?'Придумай имя и пароль. Добавлять, переименовывать и удалять игры на этом телефоне сможешь только ты.':'Введи пароль, чтобы добавлять и удалять игры.');
@@ -203,7 +205,7 @@ function authDialog(reason){return new Promise(res=>{const reg=!OWNER;
   for(const id of['aName','aPw','aPw2'])$(id).onkeydown=e=>{if(e.key==='Enter')$('aOk').onclick()}})}
 $('acct').onclick=async()=>{if(isAdmin()){setOn(false);updAcct();render();toast('Ты вышел. Чтобы добавлять игры, войди снова')}else if(await authDialog())render()};
 $('share').onclick=async()=>{const url=shareLink();
-  try{if(navigator.share){await navigator.share({title:'Our Class Games',text:'Игры нашего класса',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share({title:'Our Class Games',text:'Игры нашего класса — открой в Safari и добавь на экран «Домой»',url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована — вставь её в Telegram')}catch(e){prompt('Скопируй ссылку:',url)}};
 
 /* ---------- games the owner adds himself, kept on this phone ---------- */
@@ -256,6 +258,7 @@ async function render(){const my=++rid;const mine=await myGames();if(my!==rid)re
   const adm=isAdmin(),a=document.createElement('div');a.className='card add'+(adm?'':' locked');
   a.innerHTML=adm?'<div class="plus">+</div><b>Добавить игру</b><span style="font-size:12px">HTML-файл с телефона</span>':'<div class="plus">🔒</div><b>Добавить игру</b><span style="font-size:12px">только для владельца</span>';
   a.onclick=addGame;g.appendChild(a);
+  {const n=CAT.games.length+mine.length;$('count').textContent=n+' '+(n%10===1&&n%100!==11?'игра':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'игры':'игр')}
   try{
     const paths=[new URL(CAT.babylon,location).pathname];
     for(const game of CAT.games)for(const v of game.versions)paths.push(new URL(v.file,location).pathname);
@@ -268,10 +271,11 @@ function openVersions(game){
     const r=document.createElement('div');r.className='vrow'+(i===0?' latest':'');
     r.innerHTML='<div class="th"><span></span></div><div class="tx"><div class="t1"></div><div class="t2"></div><div class="ok"></div></div><div class="go">▶</div>';
     r.querySelector('.th').style.backgroundImage='url('+v.cover+')';r.querySelector('.th span').textContent=v.tag||'';
-    const t1=r.querySelector('.t1');t1.textContent=v.title;
-    const badge=v.when||v.note;if(badge){const b=document.createElement('span');b.className='badge'+(v.when?'':' old');b.textContent=badge;t1.appendChild(b)}
+    const n=game.versions.length-i,t1=r.querySelector('.t1');t1.textContent='Версия '+n+' · '+v.title;
+    if(i===0){const b=document.createElement('span');b.className='badge';b.textContent='последняя';t1.appendChild(b)}
+    if(v.note){const b=document.createElement('span');b.className='badge old';b.textContent=v.note;t1.appendChild(b)}
     r.querySelector('.t2').textContent=v.meta||'';
-    r.onclick=()=>{$('sheet').classList.remove('on');play(v)};
+    r.onclick=()=>{$('sheet').classList.remove('on');play(Object.assign({},v,{title:game.title+' — версия '+n}))};
     L.appendChild(r);
   });
   $('sheet').classList.add('on');
