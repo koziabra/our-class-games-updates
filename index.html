@@ -239,7 +239,8 @@ async function render(){const my=++rid;const mine=await myGames();if(my!==rid)re
     c.querySelector('.tag').textContent=game.tag||'';
     const vs=c.querySelector('.vers');if(game.versions&&game.versions.length>1)vs.textContent=game.versions.length+' версий';else vs.remove();
     c.querySelector('.title').textContent=game.title;c.querySelector('.meta').textContent=game.meta||'';
-    c.onclick=()=>game.versions&&game.versions.length>1?openVersions(game):play(game.versions[0]);
+    if(game.soon)c.querySelector('.play').textContent='🔒';
+    c.onclick=()=>game.soon?toast(game.soon,3200):game.versions&&game.versions.length>1?openVersions(game):play(game.versions[0]);
     g.appendChild(c);
   }
   for(const m of mine){
@@ -258,10 +259,10 @@ async function render(){const my=++rid;const mine=await myGames();if(my!==rid)re
   const adm=isAdmin(),a=document.createElement('div');a.className='card add'+(adm?'':' locked');
   a.innerHTML=adm?'<div class="plus">+</div><b>Добавить игру</b><span style="font-size:12px">HTML-файл с телефона</span>':'<div class="plus">🔒</div><b>Добавить игру</b><span style="font-size:12px">только для владельца</span>';
   a.onclick=addGame;g.appendChild(a);
-  {const n=CAT.games.length+mine.length;$('count').textContent=n+' '+(n%10===1&&n%100!==11?'игра':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'игры':'игр')}
+  {const n=CAT.games.filter(x=>!x.soon).length+mine.length;$('count').textContent=n+' '+(n%10===1&&n%100!==11?'игра':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'игры':'игр')}
   try{
     const paths=[new URL(CAT.babylon,location).pathname];
-    for(const game of CAT.games)for(const v of game.versions)paths.push(new URL(v.file,location).pathname);
+    for(const game of CAT.games)for(const v of (game.versions||[]))paths.push(new URL(v.file,location).pathname);
     navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'keep',paths});
   }catch(e){}
 }
