@@ -227,12 +227,14 @@ function renameDialog(t){return new Promise(res=>{$('rI').value=t;$('ren').class
 function showMain(){
   $('lock').style.display='none';$('main').style.display='block';updAcct();render();
 }
+setInterval(()=>{if(!CAT)return;const now=Date.now();for(const g of CAT.games){if(!g.until)continue;const locked=now<Date.parse(g.until);if(g.wasLocked===undefined){g.wasLocked=locked;continue}if(g.wasLocked&&!locked){g.wasLocked=false;if($('main').style.display==='block')render();toast('«'+g.title+'» вышла! Можно играть 🎉',4000)}}},1000);
 let rid=0;
 async function render(){const my=++rid;const mine=await myGames();if(my!==rid)return;
   const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   $('inst').style.display=standalone?'none':'block';
   const g=$('grid');g.innerHTML='';
-  for(const game of CAT.games){
+  for(const g0 of CAT.games){
+    const game=(g0.until&&Date.now()<Date.parse(g0.until))?Object.assign({},g0,{soon:g0.soonMsg,meta:g0.soonMeta||g0.meta,tag:g0.soonTag||g0.tag,cover:g0.soonCover||g0.cover}):g0;
     const c=document.createElement('div');c.className='card';
     c.innerHTML='<div class="cover"><span class="tag"></span><span class="vers"></span><span class="play">▶</span></div><div class="info"><div class="title"></div><div class="meta"></div></div>';
     c.querySelector('.cover').style.backgroundImage='url('+game.cover+')';
@@ -259,7 +261,7 @@ async function render(){const my=++rid;const mine=await myGames();if(my!==rid)re
   const adm=isAdmin(),a=document.createElement('div');a.className='card add'+(adm?'':' locked');
   a.innerHTML=adm?'<div class="plus">+</div><b>Добавить игру</b><span style="font-size:12px">HTML-файл с телефона</span>':'<div class="plus">🔒</div><b>Добавить игру</b><span style="font-size:12px">только для владельца</span>';
   a.onclick=addGame;g.appendChild(a);
-  {const n=CAT.games.filter(x=>!x.soon).length+mine.length;$('count').textContent=n+' '+(n%10===1&&n%100!==11?'игра':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'игры':'игр')}
+  {const n=CAT.games.filter(x=>!x.soon&&!(x.until&&Date.now()<Date.parse(x.until))).length+mine.length;$('count').textContent=n+' '+(n%10===1&&n%100!==11?'игра':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'игры':'игр')}
   try{
     const paths=[new URL(CAT.babylon,location).pathname];
     for(const game of CAT.games)for(const v of (game.versions||[]))paths.push(new URL(v.file,location).pathname);
